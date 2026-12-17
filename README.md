@@ -9,7 +9,7 @@ A bulk IBAN checksum validator in Node built for raw CPU time: one pass over the
 ## Run it
 
 ```sh
-node main.mjs < sample.txt
+node main.ts < sample.txt
 ```
 
 ---

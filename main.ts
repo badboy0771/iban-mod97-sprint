@@ -86,7 +86,7 @@ function processBuffer(buf) {
 }
 
 // Interface, in priority order:
-//   node main.mjs <file>   validate that file, results to stdout
+//   node main.ts <file>    validate that file, results to stdout
 //   /input/<id>.in files   each validated into /output/<id>.out
 //   stdin                  validated to stdout (sample-checker style)
 // File mode never touches stdin, so an empty held-open pipe cannot hang it.
