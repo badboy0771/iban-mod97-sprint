@@ -35,7 +35,7 @@ function processBuffer(buf) {
   let c0 = 0, c1 = 0;   // first two normalized bytes, upper-cased
   let bad = 0;          // pattern violation seen
   let rem = 0;          // mod-97 remainder over positions 4..end
-  let head = null;      // first four bytes, folded in at line end
+  let h0 = 0, h1 = 0, h2 = 0, h3 = 0;  // first four bytes, folded last
   let pending = 0;      // current line holds raw bytes not yet emitted
 
   const emit = () => {
@@ -47,18 +47,17 @@ function processBuffer(buf) {
     }
     let ok = 0;
     if (!bad && len >= 15 && len <= 34) {
-      let r = rem;
-      for (let k = 0; k < 4; k++) {
-        const b = head[k];
-        r = (r * MUL[b] + ADD[b]) % 97;
-      }
+      let r = (rem * MUL[h0] + ADD[h0]) % 97;
+      r = (r * MUL[h1] + ADD[h1]) % 97;
+      r = (r * MUL[h2] + ADD[h2]) % 97;
+      r = (r * MUL[h3] + ADD[h3]) % 97;
       ok = r === 1 ? 1 : 0;
     }
     if (CLS[c0] === 1 && CLS[c1] === 1) { out[o++] = c0; out[o++] = c1; }
     else { out[o++] = 88; out[o++] = 88; }               // "XX"
     const tail = ok ? VALID : INVALID;
     for (let k = 0; k < tail.length; k++) out[o++] = tail[k];
-    len = 0; c0 = 0; c1 = 0; bad = 0; rem = 0; head = null; pending = 0;
+    len = 0; c0 = 0; c1 = 0; bad = 0; rem = 0; pending = 0;
   };
 
   for (let i = 0; i < n; i++) {
@@ -73,10 +72,11 @@ function processBuffer(buf) {
     if (len < 2) { if (cls !== 1) bad = 1; }
     else if (len < 4) { if (cls !== 2) bad = 1; }
     else if (cls === 0) bad = 1;
-    if (len < 4) {
-      if (head === null) head = [0, 0, 0, 0];
-      head[len] = b;
-    } else if (cls !== 0) {
+    if (len === 0) h0 = b;
+    else if (len === 1) h1 = b;
+    else if (len === 2) h2 = b;
+    else if (len === 3) h3 = b;
+    else if (cls !== 0) {
       rem = (rem * MUL[b] + ADD[b]) % 97;
     }
     len++;
